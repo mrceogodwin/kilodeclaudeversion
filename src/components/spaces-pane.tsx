@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { MapPin, Plus, Share2 } from "lucide-react";
 import { getSpace, listMySpaces, listPublicSpaces, noteEnquiry, saveSpace, saveSpaceItem, deleteSpaceItem, spacePulse, toggleSpaceFollow, type SpaceCard } from "@/lib/spaces-server";
-import { uploadListingPhoto } from "@/lib/supabase";
+import { uploadListingPhoto } from "@/lib/media";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { Tip } from "@/components/tip";
 
