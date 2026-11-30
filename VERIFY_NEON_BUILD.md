@@ -1,1 +1,1 @@
-Temporary verification trigger. The CI workflow validates npm lockfile, tests, TypeScript, and production build.
+Re-run CI after restoring template environment, PWA, and migration test fixtures.
