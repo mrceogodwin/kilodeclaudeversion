@@ -457,11 +457,11 @@ export function SocialFirst({
     <div className="kilode-quora" data-kilode-home="quora">
       <header className="kq-header">
         <button className="kq-menu-button" type="button" aria-label="Open menu" onClick={onMenu}><Menu size={18} /></button>
-        <button className="kq-wordmark" type="button" onClick={() => { setTag(""); setLane("feed"); void refresh(); }}>Kilode<span>!</span></button>
+        <button className="kq-wordmark" type="button" onClick={() => { setFeedMode("for-you"); setTag(""); setLane("feed"); showForYou(); }}>Kilode<span>!</span></button>
         <nav className="kq-top-nav" aria-label="Primary navigation">
           <button type="button" className="active" onClick={() => { setFeedMode("for-you"); setTag(""); setLane("feed"); void showForYou(); }}><Activity size={19} /><span>Home</span></button>
-          <button type="button" onClick={() => open("following")}><Users size={19} /><span>Following</span></button>
-          <button type="button" onClick={() => open("answer")}><MessageCircle size={19} /><span>Answer</span></button>
+          <button type="button" onClick={() => void showFollowing()}><Users size={19} /><span>Following</span></button>
+          <button type="button" onClick={create}><MessageCircle size={19} /><span>Answer</span></button>
           <button type="button" onClick={() => open("spaces")}><Layers size={19} /><span>Spaces</span></button>
         </nav>
         <label className="kq-search">
@@ -524,7 +524,11 @@ export function SocialFirst({
               ["For You", ""], ["News", "news"], ["Entertainment", "entertainment"], ["Gossip", "gossip"],
               ["Politics", "politics"], ["Business", "business"], ["Technology", "technology"], ["Trending", "trending"]
             ].map(([label, key]) => (
-              <button key={label} type="button" className={(tag || "") === key ? "on" : ""} onClick={() => key ? open(key) : (setTag(""), setLane("feed"), void refresh())}>{label}</button>
+              <button key={label} type="button" className={(tag || "") === key ? "on" : ""} onClick={() => {
+                if (!key) showForYou();
+                else if (key === "trending") open("trending");
+                else onSearch(label);
+              }}>{label}</button>
             ))}
           </nav>
 
