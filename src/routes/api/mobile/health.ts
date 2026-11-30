@@ -1,10 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { neonStorageIsConfigured } from "@/lib/neon-storage.server";
 
 /**
- * Mobile readiness probe.
- * Do not report a fully-ready backend just because the HTTP process is alive:
- * native feed, posting, music and sign-in need persistent Postgres + production auth.
- * This endpoint reports only whether required configuration is present; it never
+ * Mobile readiness probe. It reports required configuration only and never
  * returns credential values.
  */
 function configured(...names: string[]) {
@@ -15,19 +13,14 @@ export const Route = createFileRoute("/api/mobile/health")({
   server: {
     handlers: {
       GET: async () => {
-        const database = configured(
-          "DATABASE_URL",
-          "POSTGRES_URL",
-          "POSTGRES_PRISMA_URL",
-          "NEON_DATABASE_URL",
-        );
+        const database = configured("DATABASE_URL", "POSTGRES_URL", "POSTGRES_PRISMA_URL", "NEON_DATABASE_URL");
         const authEnabled = process.env.VITE_AUTH_ENABLED?.trim() !== "false";
-        const productionAuth = configured("BETTER_AUTH_URL") &&
+        const productionAuth =
+          configured("BETTER_AUTH_URL") &&
           configured("GROK_AUTH_ISSUER") &&
           configured("GROK_AUTH_CLIENT_ID") &&
           configured("GROK_AUTH_CLIENT_SECRET");
-        const storage = configured("SUPABASE_URL", "VITE_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL") &&
-          configured("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SERVICE_KEY", "SUPABASE_SECRET_KEY");
+        const storage = neonStorageIsConfigured();
         const ready = database && authEnabled && productionAuth;
 
         return Response.json(
@@ -40,7 +33,7 @@ export const Route = createFileRoute("/api/mobile/health")({
               http: true,
               database: database ? "configured" : "missing",
               auth: !authEnabled ? "disabled" : productionAuth ? "configured" : "production_credentials_missing",
-              mediaStorage: storage ? "configured" : "optional_not_configured",
+              mediaStorage: storage ? "neon_object_storage_configured" : "neon_object_storage_missing",
             },
             ts: Date.now(),
           },
