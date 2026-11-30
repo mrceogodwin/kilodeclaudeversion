@@ -135,6 +135,7 @@ export function QonvoScreen({
     );
   else if (id === "trending") view = <TrendingPane store={store} onHome={onHome} />;
   else if (id === "spaces") view = <SpacesPane />;
+  else if (id === "music") view = <MusicPane store={store} />;
   else if (id === "tv") view = <TvPane />;
   else if (id === "contact") view = <Contact store={store} />;
   else if (id === "admin") view = <Admin store={store} />;
@@ -186,6 +187,112 @@ function JoinWall() {
     </Screen>
   );
 }
+
+function MusicPane({ store }: { store: Store }) {
+  useEffect(() => {
+    store.loadTracks();
+  }, [store.loadTracks]);
+
+  const active = store.tracks.find((track) => track.id === store.openTrack) || store.tracks[0] || null;
+
+  return (
+    <Screen
+      kicker="KILODE MUSIC"
+      title="Music & Vibes"
+      sub="Discover tracks shared by artists and the Kilode community."
+      className="music-page"
+    >
+      {active ? (
+        <section className="mb-4 overflow-hidden rounded-2xl border border-line bg-panel">
+          <div className="flex items-center gap-3 p-3">
+            {active.cover ? (
+              <img src={active.cover} alt="" className="size-14 rounded-xl object-cover" />
+            ) : (
+              <div className="grid size-14 shrink-0 place-items-center rounded-xl bg-panel-3 text-lime-2">
+                <Music className="size-6" />
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-lime-2">Now selected</div>
+              <h3 className="truncate text-sm font-extrabold">{active.title}</h3>
+              <p className="truncate text-xs text-muted">{active.artist}{active.genre ? ` · ${active.genre}` : ""}</p>
+            </div>
+            <span className="rounded-full border border-line px-2 py-1 text-[10px] text-muted">{active.platform}</span>
+          </div>
+          {active.embed ? (
+            <iframe
+              key={active.id}
+              title={`${active.title} by ${active.artist}`}
+              src={active.embed}
+              className="block h-[152px] w-full border-0 bg-black"
+              loading="lazy"
+              allow="autoplay; encrypted-media; clipboard-write; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          ) : (
+            <div className="border-t border-line p-3 text-sm text-muted">
+              This track does not provide an embedded player.
+              <a href={active.url} target="_blank" rel="noopener noreferrer" className="ml-2 font-bold text-lime-2 underline">
+                Open on {active.platform}
+              </a>
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-2 px-3 py-2">
+            <span className="truncate text-xs text-muted">{active.album || active.note || "Shared on Kilode"}</span>
+            <a href={active.url} target="_blank" rel="noopener noreferrer" className="shrink-0 text-xs font-bold text-lime-2">
+              Open source ↗
+            </a>
+          </div>
+        </section>
+      ) : (
+        <section className="rounded-2xl border border-line bg-panel p-5 text-center">
+          <Music className="mx-auto size-8 text-lime-2" />
+          <h3 className="mt-2 text-sm font-extrabold">No tracks published yet</h3>
+          <p className="mt-1 text-xs text-muted">When artists share tracks on Kilode, they will appear here.</p>
+          <button
+            type="button"
+            className="btn-join mt-4 rounded-full px-4 py-2 text-xs font-bold"
+            onClick={() => window.dispatchEvent(new CustomEvent("kilode:create"))}
+          >
+            Submit music
+          </button>
+        </section>
+      )}
+
+      {store.tracks.length ? (
+        <section className="mt-4">
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="text-sm font-extrabold">Tracks on Kilode</h3>
+            <span className="text-[10px] text-muted">{store.tracks.length} tracks</span>
+          </div>
+          <div className="space-y-2">
+            {store.tracks.map((track) => (
+              <button
+                key={track.id}
+                type="button"
+                onClick={() => store.setOpenTrack(track.id)}
+                aria-pressed={active?.id === track.id}
+                className={`flex w-full items-center gap-3 rounded-xl border p-2.5 text-left transition-colors ${active?.id === track.id ? "border-lime-2/60 bg-panel-3" : "border-line bg-panel"}`}
+              >
+                {track.cover ? (
+                  <img src={track.cover} alt="" className="size-11 shrink-0 rounded-lg object-cover" />
+                ) : (
+                  <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-panel-3 text-lime-2"><Music className="size-5" /></span>
+                )}
+                <span className="min-w-0 flex-1">
+                  <b className="block truncate text-xs">{track.title}</b>
+                  <span className="block truncate text-[11px] text-muted">{track.artist}{track.genre ? ` · ${track.genre}` : ""}</span>
+                </span>
+                <span className="text-xs font-bold text-lime-2">{active?.id === track.id ? "Selected" : "Open"}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </Screen>
+  );
+}
+
 
 function Card({ title, body, children }: { title: string; body?: string; children?: React.ReactNode }) {
   return (
@@ -1265,7 +1372,20 @@ function ActivityHome({ store, onJump }: { store: Store; onJump: (d: { screen?: 
 }
 
 function Search({ store, onHome }: { store: Store; onHome: (roomId?: string) => void }) {
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try { return new URL(window.location.href).searchParams.get("q") || ""; }
+    catch { return ""; }
+  });
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("q")) {
+        url.searchParams.delete("q");
+        window.history.replaceState({}, "", url.toString());
+      }
+    } catch { /* ignore */ }
+  }, []);
   const [lane, setLane] = useState<"home" | "explore" | "all" | "discover" | "trending">("home");
   const [tiles, setTiles] = useState<ExploreTile[]>([]);
   const [jobs, setJobs] = useState<Listing[]>([]);
