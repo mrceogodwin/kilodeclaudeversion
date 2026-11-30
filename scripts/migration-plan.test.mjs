@@ -71,15 +71,12 @@ test("this workspace's auth schema copy is byte-identical to its source", () => 
 test("the copy check reads both files and catches an edit", () => {
   const root = mkdtempSync(join(tmpdir(), "auth-schema-"));
   mkdirSync(join(root, "migrations/auth"), { recursive: true });
-  writeFileSync(join(root, "migrations/auth", AUTH_MIGRATION), "create table t ();
-");
+  writeFileSync(join(root, "migrations/auth", AUTH_MIGRATION), "create table t ();\n");
   assert.equal(authSchemaCopy(root), null);
-  writeFileSync(join(root, "migrations", AUTH_MIGRATION), "create table t ();
-");
+  writeFileSync(join(root, "migrations", AUTH_MIGRATION), "create table t ();\n");
   const same = authSchemaCopy(root);
   assert.equal(same.copy, same.source);
-  writeFileSync(join(root, "migrations", AUTH_MIGRATION), "create table t (x int);
-");
+  writeFileSync(join(root, "migrations", AUTH_MIGRATION), "create table t (x int);\n");
   const drifted = authSchemaCopy(root);
   assert.notEqual(drifted.copy, drifted.source);
 });
