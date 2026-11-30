@@ -179,6 +179,7 @@ export const MENU = [
   ["badges", "Badges"],
   ["leaderboard", "Leaderboard"],
   ["trending", "Trending tags"],
+  ["music", "Music"],
   ["tv", "Kilode TV"],
   ["ads", "Ads"],
   ["jobs", "Jobs"],
