@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/import-kilode-source.yml"
+  pull_request:
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 permissions:
   contents: write
