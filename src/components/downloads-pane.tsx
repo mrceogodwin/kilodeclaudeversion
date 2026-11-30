@@ -11,7 +11,7 @@ import {
   type ProductKind,
   type ShopProduct,
 } from "@/lib/shop-server";
-import { uploadDropFile } from "@/lib/supabase";
+import { uploadDropFile } from "@/lib/media";
 import { kilodeSound } from "@/lib/sfx";
 
 const KIND_META: Record<ProductKind, { label: string; Icon: typeof Smartphone }> = {
