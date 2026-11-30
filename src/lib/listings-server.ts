@@ -8,6 +8,7 @@ import { DEMO_LISTINGS } from "@/lib/qonvo-seed";
 import { applyProblems } from "@/lib/board-rules";
 import { deskCharge } from "@/lib/site-server";
 import { pushNote } from "@/lib/social-server";
+import { safeStorageSegment, signPrivateCvDownload } from "@/lib/neon-storage.server";
 
 export type ListingKind = "job" | "market" | "rent";
 export type Listing = {
@@ -341,6 +342,9 @@ export const applyListing = createServerFn({ method: "POST" })
     const note = (data.note ?? "").trim().slice(0, 500);
     const phone = (data.phone ?? "").replace(/[^\d+\s-]/g, "").trim().slice(0, 24);
     const cv = (data.cv ?? "").trim().slice(0, 300);
+    if (cv.startsWith("neon-private://") && !cv.startsWith(`neon-private://cvs/${safeStorageSegment(context.userId)}/`)) {
+      return { ok: false as const, reason: "The uploaded CV does not belong to this account." };
+    }
     const skills = (data.skills ?? "").trim().slice(0, 160);
     const sql = await getSql();
     const handle = await handleOf(context.userId);
@@ -380,7 +384,7 @@ export const applyListing = createServerFn({ method: "POST" })
           `Applicant: @${handle}`,
           phone ? `Phone: ${phone}` : "",
           skills ? `Skills: ${skills}` : "",
-          cv ? `CV: ${cv}` : "",
+          cv ? `CV: ${cv.startsWith("neon-private://") ? signPrivateCvDownload(cv) : cv}` : "",
           note ? `Note: ${note}` : "",
           ``,
           `Open My Space → Listings desk → Applicants on Kilode.`,
@@ -540,7 +544,7 @@ export const listMyApps = createServerFn({ method: "GET" })
       city: r.city || "",
       note: r.note || "",
       phone: r.phone || "",
-      cv: r.cv || "",
+      cv: r.cv?.startsWith("neon-private://") ? signPrivateCvDownload(r.cv) : r.cv || "",
       skills: r.skills || "",
       ts: Number(r.ts),
       status: r.status || "",
@@ -590,7 +594,7 @@ export const listMyApplicants = createServerFn({ method: "GET" })
       title: r.title || "",
       note: r.note || "",
       phone: r.phone || "",
-      cv: r.cv || "",
+      cv: r.cv?.startsWith("neon-private://") ? signPrivateCvDownload(r.cv) : r.cv || "",
       skills: r.skills || "",
       ts: Number(r.ts),
     }));
