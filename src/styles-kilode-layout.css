@@ -106,7 +106,7 @@
   outline:0!important;
   background:transparent!important;
   color:#f4f4f2!important;
-  font:12px inherit!important;
+  font-family:inherit!important;font-size:12px!important;
 }
 .kn-search input::placeholder{color:#747a7e!important}
 .kn-actions{display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:3px!important}
