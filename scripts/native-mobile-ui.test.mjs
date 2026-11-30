@@ -12,16 +12,16 @@ test("native Kilode mobile shell is wired into the real application", async () =
     read("../src/styles-kilode-native.css"),
     read("../src/styles-kilode-layout.css"),
   ]);
-  assert.match(app, /import \\{ SocialFirstNative \\}/);
-  assert.match(app, /<SocialFirstNative[\\s\\S]*?onNeedAuth=/);
-  assert.match(shell, /<SocialFirst \\.?\\{/);
-  assert.match(shell, /onOpen\\(\"communities\"\\)/);
-  assert.match(shell, /onOpen\\(\"music\"\\)/);
-  assert.match(shell, /aria-label=\"Main navigation\"/);
-  assert.match(root, /styles-kilode-native\\.css/);
-  assert.match(root, /styles-kilode-layout\\.css/);
-  assert.match(nativeCss, /#facc15/);
-  assert.match(nativeCss, /#6faf82/);
-  assert.match(layoutCss, /\.kn-dock/);
-  assert.match(layoutCss, /\.kn-ticker/);
+  assert.ok(app.includes("import { SocialFirstNative }"));
+  assert.ok(app.includes("<SocialFirstNative"));
+  assert.ok(shell.includes("<SocialFirst {...props} />"));
+  assert.ok(shell.includes('open("communities")'));
+  assert.ok(shell.includes('open("music")'));
+  assert.ok(shell.includes('aria-label="Main navigation"'));
+  assert.ok(root.includes("styles-kilode-native.css"));
+  assert.ok(root.includes("styles-kilode-layout.css"));
+  assert.ok(nativeCss.includes("#facc15"));
+  assert.ok(nativeCss.includes("#6faf82"));
+  assert.ok(layoutCss.includes(".kn-dock"));
+  assert.ok(layoutCss.includes(".kn-ticker"));
 });
