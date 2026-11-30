@@ -1,1 +1,1 @@
-Re-run CI after restoring template environment, PWA, and migration test fixtures.
+Rerun verification after fixing PWA and migration test fixtures.
