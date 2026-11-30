@@ -5,7 +5,7 @@ This is an independent deployment. Do not repoint or overwrite the legacy Kilode
 ## Neon production branch
 
 - [ ] `DATABASE_URL` uses the Neon pooled PostgreSQL connection string for the production branch.
-- [ ] The app's SQL migrations have been reviewed and applied to the new KilodeClaudeversion database. Never replay migrations against the old Kilode database.
+- [x] All 49 app SQL migrations are applied on the new KilodeClaudeversion database and exactly match the `_migrations` ledger. Never replay migrations against the old Kilode database.
 - [x] `kilode-media` exists with `public_read` access.
 - [x] `kilode-private` exists with `private` access.
 - [x] The branch-scoped object-storage credential has `storage:read` and `storage:write` scopes.
