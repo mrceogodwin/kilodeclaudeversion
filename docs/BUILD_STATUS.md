@@ -2,46 +2,54 @@
 
 ## Source and repository
 
-- The supplied Kilode source was imported into the existing `mrceogodwin/kilodeclaudeversion` GitHub repository on `main`.
-- The repository contains the app shell, components, routes, server functions, SQL migrations, PWA assets, and project configuration.
-- The application identity is `kilodeclaudeversion`; it is kept separate from the legacy Kilode deployment.
-- The dedicated Vercel project is connected to this repository. Preview builds have been observed from the GitHub integration; this is not yet a production release.
+- The existing repository `mrceogodwin/kilodeclaudeversion` is populated on `main`; no replacement repository was created.
+- It contains 349 tracked files, including the application shell, components, routes, server functions, PWA assets, configuration, and 49 SQL migrations.
+- The base application was imported from the matching Kilode-v2 source, then the independent KilodeClaudeversion identity and Neon-only backend changes were committed directly to this repository.
+- The project is separate from the legacy Kilode production app and repository.
+- The Vercel GitHub integration posted a Ready Preview for the verification PR. The direct Vercel account connector could not resolve or open that deployment in this session; no Production deployment was promoted.
 
 ## Changes applied on main
 
-- Removed direct Supabase client and realtime modules and removed the Supabase package from `package.json`.
-- Added Neon Object Storage S3 signing helpers for signed public media uploads and private CV uploads.
-- Added separate public/private buckets: `kilode-media` and `kilode-private`.
-- Routed downloads, listing, space, take, and CV uploads through the Neon media helpers.
-- Enforced applicant-owned CV object keys and generated signed CV downloads for the applicant and job poster.
+- Removed the Supabase client, Realtime hook, and `@supabase/supabase-js` package. A source-tree check found no remaining Supabase or Realtime modules, and the dependency lockfile no longer contains the Supabase package.
+- Added Neon Object Storage S3 signing helpers for public media and private CV uploads.
+- Added separate buckets: `kilode-media` (public read) and `kilode-private` (private).
+- Routed downloads, listing photos, space photos, take media, and CV uploads through the Neon media helpers.
+- Enforced applicant-owned CV object keys and generated signed CV downloads for the applicant and owning job poster.
 - Updated the mobile health route to report database, auth, and Neon storage configuration without exposing secrets.
 - Made database migration errors fail the build.
-- Added Neon storage signing tests and a Neon-only `.env.example`.
-- Disabled the temporary source-import workflow after initial import to prevent future accidental overwrites.
+- Added Neon storage signing tests, a Neon-only `.env.example`, continuous CI, and deployment/status documentation.
+- Disabled the temporary source-import workflow after the initial import so it cannot overwrite later changes.
 
-## Neon resources provisioned
+## Neon resources and schema
 
 - Neon project: `KilodeClaudeversion`.
-- Branch: `br-broad-term-bdr651j1` in `us-east-2`.
+- Default branch: `main` (`br-broad-term-bdr651j1`), region `us-east-2`.
 - Public bucket: `kilode-media`.
 - Private bucket: `kilode-private`.
-- A branch-scoped storage credential exists with `storage:read` and `storage:write` scopes.
+- A branch-scoped object-storage credential exists with `storage:read` and `storage:write` scopes.
+- The repository contains 49 SQL migration files. A read-only comparison of the Neon `_migrations` ledger found **49 applied, 0 missing, 0 extra**.
+- Neon reports 63 application tables/views on this branch.
 
 ## Verification
 
-- Local source pass previously reported 191 script tests passed, 4 skipped, and 5 Neon storage tests passed.
-- GitHub Actions CI run #4 passed dependency-lock alignment, `npm ci`, all test suites, the production Vite/client/SSR/Nitro build, and `npm run typecheck`.
-- The first successful source import was verified by GitHub Actions.
-- The CI verification build ran without `DATABASE_URL`, so that specific run skipped database writes. Separately, the new Neon production branch now contains the application schema: 49/49 source migrations are recorded in `_migrations`, and Neon reports 63 application tables/views.
-- The Vercel GitHub integration reported a Ready Preview for the verification PR. The direct Vercel account connector could not resolve or open the deployment in this session; no Production deployment was promoted.
+GitHub Actions CI run #4 completed successfully:
 
-## Remaining before release
+- `npm ci`: passed.
+- Script tests: 191 passed, 4 skipped (the omitted optional OG skill documentation bundle is not in the supplied source archive).
+- Neon Object Storage tests: 5 passed.
+- App/library tests: 55 passed.
+- Production Vite client, SSR, and Nitro build: passed.
+- TypeScript `tsc --noEmit`: passed.
+- Lockfile alignment: committed to `main`; neither `package.json` nor `package-lock.json` contains the Supabase SDK.
 
-- Confirm the CI workflow result and lockfile update.
-- Configure the Neon Object Storage credentials and approved production auth environment variables in the dedicated Vercel project.
-- Confirm `DATABASE_URL` uses the new Neon project, and give Preview its own Neon child branch.
-- Apply and verify the migrations against the new empty database only.
-- Test login, core feed, chat, jobs/applications, marketplace, cinema, uploads, notifications, and admin permissions end to end.
-- Promote only after build, migration, health, and feature verification pass.
+The CI runner did not have `DATABASE_URL`, so its own migration command skipped. Separately, the Neon database was checked directly and its ledger matches all 49 repository migrations exactly.
 
-This is an imported and modified application source, not a claim that all features are complete or that Production is live.
+## Remaining before Production
+
+- Configure the Neon Object Storage credential values as server-only environment variables in the dedicated Vercel project. The buckets and credential exist in Neon, but the Vercel environment-variable write could not be verified with the connected Vercel account.
+- Confirm the dedicated Vercel Production `DATABASE_URL` points at this Neon project. Create a child Neon branch and a separate Preview `DATABASE_URL` before further Preview migration testing; only the Neon `main` branch exists currently.
+- Configure the approved production auth broker values (`BETTER_AUTH_URL`, `GROK_AUTH_ISSUER`, `GROK_AUTH_CLIENT_ID`, `GROK_AUTH_CLIENT_SECRET`, `VITE_AUTH_ENABLED`) and `CRON_SECRET`.
+- Smoke-test authentication, core feed, chat, jobs/applications and private CV access, marketplace, cinema, notifications, uploads, and admin permissions against the deployed Preview.
+- Promote to Production only after environment, storage, auth, database, and feature checks pass.
+
+This is a source build with passing CI and an initialized Neon schema. It is **not yet a verified Production release**.
