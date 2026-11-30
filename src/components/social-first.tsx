@@ -423,6 +423,7 @@ export function SocialFirst({
   return (
     <div className="kilode-quora" data-kilode-home="quora">
       <header className="kq-header">
+        <button className="kq-menu-button" type="button" aria-label="Open menu" onClick={onMenu}><Menu size={18} /></button>
         <button className="kq-wordmark" type="button" onClick={() => { setTag(""); setLane("feed"); void refresh(); }}>Kilode<span>!</span></button>
         <nav className="kq-top-nav" aria-label="Primary navigation">
           <button type="button" className="active" onClick={() => { setTag(""); setLane("feed"); void refresh(); }}><Activity size={19} /><span>Home</span></button>
@@ -437,10 +438,27 @@ export function SocialFirst({
         <div className="kq-header-actions">
           <button type="button" aria-label="Notifications" onClick={onLikes}><Bell size={20} /></button>
           <button type="button" aria-label="Messages" onClick={onSend}><MessageCircle size={20} /></button>
-          <button type="button" aria-label="Menu" onClick={onMenu}><Menu size={20} /></button>
           <button type="button" aria-label="Profile" onClick={onMe} className="kq-avatar-button"><img src={avatarUrl(me || "guest", face)} alt="" /></button>
         </div>
       </header>
+
+      <div className="kq-live-ticker" aria-label="Kilode live ticker">
+        <strong><i /> LIVE</strong>
+        <div className="kq-live-track">
+          <span>{tickText} · Talk news. Real people. · </span>
+          <span aria-hidden="true">{tickText} · Talk news. Real people. · </span>
+        </div>
+      </div>
+
+      <nav className="kq-hubs" aria-label="Explore Kilode">
+        {HUBS.map(({ key, label, sub, icon: Icon }) => (
+          <button key={key} type="button" onClick={() => open(key)}>
+            <span className="kq-hub-icon"><Icon size={17} /></span>
+            <strong>{label}</strong>
+            <small>{sub}</small>
+          </button>
+        ))}
+      </nav>
 
       <div className="kq-layout">
         <aside className="kq-left">
@@ -569,11 +587,21 @@ export function SocialFirst({
         </aside>
       </div>
       <nav className="kq-mobile-bottom" aria-label="Main navigation">
-        <button type="button" onClick={() => { setTag(""); setLane("feed"); void refresh(); }}><Activity size={19} /><span>Home</span></button>
-        <button type="button" onClick={() => open("following")}><Users size={19} /><span>Following</span></button>
-        <button type="button" className="kq-mobile-create" onClick={create}><Plus size={21} /><span>Create</span></button>
-        <button type="button" onClick={onLikes}><Bell size={19} /><span>Alerts</span></button>
-        <button type="button" onClick={onMe}><img src={avatarUrl(me || "guest", face)} alt="" /><span>Profile</span></button>
+        <button type="button" className="is-active" onClick={() => { setTag(""); setLane("feed"); void refresh(); }}>
+          <Activity size={19} /><span>Feed</span>
+        </button>
+        <button type="button" onClick={() => open("communities")}>
+          <MessageCircle size={19} /><span>Chat</span>
+        </button>
+        <button type="button" className="kq-mobile-create" aria-label="Create" onClick={create}>
+          <Plus size={23} />
+        </button>
+        <button type="button" onClick={() => open("music")}>
+          <Music size={19} /><span>Music</span>
+        </button>
+        <button type="button" onClick={onMe}>
+          <img src={avatarUrl(me || "guest", face)} alt="" /><span>Me</span>
+        </button>
       </nav>
     </div>
   );
