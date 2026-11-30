@@ -501,7 +501,7 @@ export function SocialFirst({
       <div className="kq-layout">
         <aside className="kq-left">
           <button className="kq-create" type="button" onClick={create}><Plus size={18} /> Create post</button>
-          <button className="kq-nav-active" type="button" onClick={() => { setTag(""); setLane("feed"); void refresh(); }}>For You</button>
+          <button className="kq-nav-active" type="button" onClick={showForYou}>For You</button>
           <button type="button" onClick={() => void showFollowing()}>Following</button>
           <button type="button" onClick={create}>Answer</button>
           <div className="kq-side-label">TOPICS</div>
