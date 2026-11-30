@@ -6,6 +6,7 @@ import { seoHead } from "@/lib/seo";
 import appCss from "../styles.css?url";
 import quoraRefreshCss from "../styles-quora-refresh.css?url";
 import kilodeNativeCss from "../styles-kilode-native.css?url";
+import kilodeLayoutCss from "../styles-kilode-layout.css?url";
 import { OfflineToast } from "@/components/offline-toast";
 
 const base = seoHead({ path: "/" });
@@ -48,6 +49,7 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: quoraRefreshCss },
       { rel: "stylesheet", href: kilodeNativeCss },
+      { rel: "stylesheet", href: kilodeLayoutCss },
       ...base.links,
     ],
     scripts: base.scripts,
