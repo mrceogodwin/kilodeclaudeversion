@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { PublicSiteProvider } from "@/components/site-chrome";
 import type { PublicSite } from "@/lib/site-server";
-import { SocialFirst } from "@/components/social-first";
+import { SocialFirstNative } from "@/components/social-first-native";
 import { QonvoScreen } from "@/components/qonvo-screens";
 import { CinemaPane } from "@/components/cinema-pane";
 import { useQonvo } from "@/lib/use-qonvo";
@@ -381,7 +381,7 @@ function Shell() {
           ) : null}
         </div>
       ) : (
-        <SocialFirst
+        <SocialFirstNative
           me={store.handle || ""}
           face={store.face}
           authed={store.authed || signedIn}
