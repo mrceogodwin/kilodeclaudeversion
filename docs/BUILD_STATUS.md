@@ -30,10 +30,10 @@
 ## Verification
 
 - Local source pass previously reported 191 script tests passed, 4 skipped, and 5 Neon storage tests passed.
-- The full repository CI workflow is now checking dependency lock alignment, `npm ci`, unit tests, TypeScript, and production build on GitHub Actions.
+- GitHub Actions CI run #4 passed dependency-lock alignment, `npm ci`, all test suites, the production Vite/client/SSR/Nitro build, and `npm run typecheck`.
 - The first successful source import was verified by GitHub Actions.
-- The full database migration set has not yet been applied to the new Neon database.
-- No production deployment has been promoted or announced.
+- The CI build ran without `DATABASE_URL`, so the migration runner correctly skipped database writes. The SQL migration set has not yet been applied to the new Neon database.
+- A Vercel GitHub integration comment reported the `kilodeclaudeversion` PR Preview as Ready. The Vercel account connector could not resolve the project directly in this session; no Production deployment has been promoted.
 
 ## Remaining before release
 
