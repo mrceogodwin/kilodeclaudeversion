@@ -144,7 +144,7 @@ export async function uploadTakeMedia(file: File, limits?: { maxSeconds?: number
   try {
     ticket = await prepareTakeUpload({ data: { ext, type: safeType } });
   } catch {
-    ticket = { ok: false as const, reason: "Neon media storage is not reachable." };
+    ticket = { ok: false as const, reason: "Neon media storage is not configured. Try again after storage setup." };
   }
   if (ticket.ok) {
     try {
