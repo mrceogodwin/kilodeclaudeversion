@@ -1,11 +1,5 @@
-name: Import Kilode source into this repository
+name: Kilode source bootstrap (manual only)
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/import-kilode-source.yml"
-  pull_request:
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,49 +7,7 @@ jobs:
   import:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 0
-      - name: Import application source
-        shell: bash
+      - name: Guard against accidental upstream re-import
         run: |
-          set -euo pipefail
-          cp .github/workflows/import-kilode-source.yml /tmp/import-kilode-source.yml
-          git clone --depth 1 https://github.com/mrceogodwin/Kilode-v2.git /tmp/kilode-source
-          rsync -a --delete --exclude='.git/' /tmp/kilode-source/ ./
-          rm -f .github/workflows/ci.yml
-          mkdir -p .github/workflows
-          cp /tmp/import-kilode-source.yml .github/workflows/import-kilode-source.yml
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          p = Path("package.json")
-          data = json.loads(p.read_text())
-          data["name"] = "kilodeclaudeversion"
-          data.setdefault("scripts", {})["build"] = "node scripts/with-app-env.mjs vite build && npm run db:migrate"
-          p.write_text(json.dumps(data, indent=2) + "\n")
-          lock = Path("package-lock.json")
-          if lock.exists():
-              obj = json.loads(lock.read_text())
-              obj["name"] = "kilodeclaudeversion"
-              if isinstance(obj.get("packages"), dict) and isinstance(obj["packages"].get(""), dict):
-                  obj["packages"][""]["name"] = "kilodeclaudeversion"
-              lock.write_text(json.dumps(obj, indent=2) + "\n")
-          PY
-          cat > README.md <<'EOF'
-          # KilodeClaudeversion
-
-          Independent Kilode application repository. This source import starts from the existing Kilode-v2 application structure; the new deployment must remain separate from legacy Kilode production.
-
-          **Target architecture:** TanStack Start + React, Neon PostgreSQL, Neon Object Storage, Vercel.
-
-          See `GROK_CONTINUE.md` and `docs/DEPLOYMENT_CHECKLIST.md` for migration and release guardrails.
-          EOF
-          git add -A
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Import Kilode application source"
-            git push origin HEAD:main
-          fi
+          echo "This workflow is intentionally manual-only."
+          echo "Use only when explicitly migrating a fresh upstream snapshot."
