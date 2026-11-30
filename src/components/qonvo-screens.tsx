@@ -27,7 +27,7 @@ import { GatewayPay, DeskPayBox } from "@/components/pay-checkout";
 import type { PayProvider } from "@/lib/pay-money";
 import { dbStatus } from "@/lib/register-server";
 import { listInbox, listNotes, markNotesRead, sendDm } from "@/lib/social-server";
-import { uploadCvFile } from "@/lib/supabase";
+import { uploadCvFile } from "@/lib/media";
 import { creativeFits, runEnd, slotCharge } from "@/lib/board-rules";
 import { Tip } from "@/components/tip";
 import { searchPeople, searchTakes, suggestFollows, toggleFollow } from "@/lib/takes-server";
