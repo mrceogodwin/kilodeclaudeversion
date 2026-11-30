@@ -15,10 +15,6 @@ import { projectRoot } from "./with-app-env.mjs";
 
 const AUTH_MIGRATION = "0001_auth.sql";
 
-/**
- * The auth-on copy of the Better Auth schema and its source, or null when the
- * app has not turned sign-in on (the shipped state).
- */
 function authSchemaCopy(root) {
   const copy = join(root, "migrations", AUTH_MIGRATION);
   const source = join(root, "migrations/auth", AUTH_MIGRATION);
@@ -33,8 +29,6 @@ test("_migrations keys on basename, not path", () => {
 });
 
 test("a file already applied from another directory does not re-apply", () => {
-  // The auth-on path copies migrations/auth/0001_auth.sql into the globbed
-  // directory; a database that already has it must not run it twice.
   assert.deepEqual(pendingMigrations(["/migrations/0001_auth.sql"], ["0001_auth.sql"]), []);
 });
 
@@ -56,17 +50,17 @@ test("non-.sql entries are dropped (readdir also yields the auth/ directory)", (
   assert.deepEqual(pendingMigrations(["auth", "README.md"], []), []);
 });
 
-test("the auth schema ships outside the globbed directory", () => {
+test("Kilode ships its application and auth migrations in the deployable root", () => {
   const migrationsDir = join(projectRoot(), "migrations");
-  assert.deepEqual(pendingMigrations(readdirSync(migrationsDir), []), []);
-  assert.ok(readdirSync(join(migrationsDir, "auth")).includes("0001_auth.sql"));
+  const files = readdirSync(migrationsDir).filter(isMigrationFile);
+  assert.ok(files.length >= 40, "expected the supplied Kilode migration history");
+  assert.equal(new Set(files).size, files.length, "migration basenames must be unique");
+  assert.equal(pendingMigrations(files, []).length, files.length);
 });
 
 test("this workspace's auth schema copy is byte-identical to its source", () => {
-  // An edited copy diverges silently: basename keying skips it on a database
-  // that already ran the original, and applies it on a fresh PGLite preview.
   const pair = authSchemaCopy(projectRoot());
-  if (pair === null) return; // sign-in off — nothing has been copied up
+  if (pair === null) return;
   assert.equal(
     pair.copy,
     pair.source,
@@ -77,14 +71,15 @@ test("this workspace's auth schema copy is byte-identical to its source", () => 
 test("the copy check reads both files and catches an edit", () => {
   const root = mkdtempSync(join(tmpdir(), "auth-schema-"));
   mkdirSync(join(root, "migrations/auth"), { recursive: true });
-  writeFileSync(join(root, "migrations/auth", AUTH_MIGRATION), "create table t ();\n");
+  writeFileSync(join(root, "migrations/auth", AUTH_MIGRATION), "create table t ();
+");
   assert.equal(authSchemaCopy(root), null);
-
-  writeFileSync(join(root, "migrations", AUTH_MIGRATION), "create table t ();\n");
+  writeFileSync(join(root, "migrations", AUTH_MIGRATION), "create table t ();
+");
   const same = authSchemaCopy(root);
   assert.equal(same.copy, same.source);
-
-  writeFileSync(join(root, "migrations", AUTH_MIGRATION), "create table t (x int);\n");
+  writeFileSync(join(root, "migrations", AUTH_MIGRATION), "create table t (x int);
+");
   const drifted = authSchemaCopy(root);
   assert.notEqual(drifted.copy, drifted.source);
 });
