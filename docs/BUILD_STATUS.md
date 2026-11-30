@@ -32,8 +32,8 @@
 - Local source pass previously reported 191 script tests passed, 4 skipped, and 5 Neon storage tests passed.
 - GitHub Actions CI run #4 passed dependency-lock alignment, `npm ci`, all test suites, the production Vite/client/SSR/Nitro build, and `npm run typecheck`.
 - The first successful source import was verified by GitHub Actions.
-- The CI build ran without `DATABASE_URL`, so the migration runner correctly skipped database writes. The SQL migration set has not yet been applied to the new Neon database.
-- A Vercel GitHub integration comment reported the `kilodeclaudeversion` PR Preview as Ready. The Vercel account connector could not resolve the project directly in this session; no Production deployment has been promoted.
+- The CI verification build ran without `DATABASE_URL`, so that specific run skipped database writes. Separately, the new Neon production branch now contains the application schema: 49/49 source migrations are recorded in `_migrations`, and Neon reports 63 application tables/views.
+- The Vercel GitHub integration reported a Ready Preview for the verification PR. The direct Vercel account connector could not resolve or open the deployment in this session; no Production deployment was promoted.
 
 ## Remaining before release
 
