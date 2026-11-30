@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { listListings, saveListing, type Listing } from "@/lib/listings-server";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { uploadListingPhoto } from "@/lib/supabase";
+import { uploadListingPhoto } from "@/lib/media";
 
 const CATS = [
   { id: "All", Icon: LayoutGrid },
