@@ -169,6 +169,10 @@ function Shell() {
   const openPane = useCallback(
     (key: string) => {
       setMenuOpen(false);
+      if (key === "home" || key === "feeds") {
+        go(null);
+        return;
+      }
       const id = OPEN_MAP[key];
       if (!id) {
         // Unknown category buttons should open search instead of silently doing nothing.
