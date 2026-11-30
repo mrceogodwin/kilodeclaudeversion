@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Briefcase, Eye, Headphones, ImagePlus, Lock, TrendingUp, UsersRound, Video } from "lucide-react";
 import { avatarUrl, timeAgo } from "@/lib/qonvo-data";
-import { uploadTakeMedia, readVideoSeconds, trimTakeVideo } from "@/lib/supabase";
+import { uploadTakeMedia, readVideoSeconds, trimTakeVideo } from "@/lib/media";
 import { getPublicSite } from "@/lib/site-server";
 import { listPublicSpaces, type SpaceCard } from "@/lib/spaces-server";
 import { SocialDesk } from "@/components/social-desk";
