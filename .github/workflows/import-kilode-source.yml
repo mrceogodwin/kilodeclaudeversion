@@ -24,6 +24,7 @@ jobs:
           cp .github/workflows/import-kilode-source.yml /tmp/import-kilode-source.yml
           git clone --depth 1 https://github.com/mrceogodwin/Kilode-v2.git /tmp/kilode-source
           rsync -a --delete --exclude='.git/' /tmp/kilode-source/ ./
+          rm -f .github/workflows/ci.yml
           mkdir -p .github/workflows
           cp /tmp/import-kilode-source.yml .github/workflows/import-kilode-source.yml
           python3 - <<'PY'
