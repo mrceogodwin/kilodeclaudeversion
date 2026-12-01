@@ -22,8 +22,9 @@ const OPEN_MAP: Record<string, MenuId> = {
   me: "dashboard",
   dashboard: "dashboard",
   create: "create",
+  answer: "create",
   cinema: "tv",
-  music: "tv",
+  music: "music",
   communities: "community",
   community: "community",
   notes: "notifications",
@@ -168,8 +169,21 @@ function Shell() {
   const openPane = useCallback(
     (key: string) => {
       setMenuOpen(false);
+      if (key === "home" || key === "feeds") {
+        go(null);
+        return;
+      }
       const id = OPEN_MAP[key];
-      if (!id) return;
+      if (!id) {
+        // Unknown category buttons should open search instead of silently doing nothing.
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("q", key);
+          window.history.replaceState({}, "", url.toString());
+        } catch { /* ignore */ }
+        go("search", "search");
+        return;
+      }
       if (!signedIn && needAuth.includes(id)) return goLogin("up");
       go(id, key);
     },
@@ -396,6 +410,14 @@ function Shell() {
             else openPane("news");
           }}
           onOpen={(key) => openPane(key)}
+          onSearch={(query) => {
+            try {
+              const url = new URL(window.location.href);
+              url.searchParams.set("q", query);
+              window.history.replaceState({}, "", url.toString());
+            } catch { /* ignore */ }
+            openPane("search");
+          }}
           onNeedAuth={() => goLogin("up")}
         />
       )}

@@ -5,13 +5,12 @@ import {
 } from "lucide-react";
 import { avatarUrl, timeAgo } from "@/lib/qonvo-data";
 import {
-  likeTake, listTakes, listTakeReplies, replyTake, saveTake, voteTake,
+  likeTake, listTakes, listFollowingTakes, listTakeReplies, replyTake, saveTake, voteTake,
   toggleFollow, toggleMute, toggleBlock, toggleSaveTake, repostTake, listStories, listTakesByTag, postStory,
   type FellowRow, type TakeRow,
 } from "@/lib/takes-server";
 import { SitePulsePanel } from "@/components/pulse-panel";
 import { PushStrip } from "@/components/artist-push";
-import { HomeMediaLane } from "@/components/home-media-lane";
 
 type News = { id: string; title: string; image?: string; category?: string; ts: number; views?: number; status?: string };
 
@@ -84,15 +83,16 @@ const HUBS = [
 ] as const;
 
 export function SocialFirst({
-  me, face, authed, news, onLikes, onSend, onCreate, onMe, onMenu, onOpenNews, onOpen, onNeedAuth,
+  me, face, authed, news, onLikes, onSend, onCreate, onMe, onMenu, onOpenNews, onOpen, onSearch, onNeedAuth,
 }: {
   me: string; face?: string; authed: boolean; news?: News[];
   onLikes: () => void; onSend: () => void; onCreate: () => void; onMe: () => void; onMenu: () => void;
-  onOpenNews: (id?: string) => void; onOpen?: (key: string) => void; onNeedAuth: () => void;
+  onOpenNews: (id?: string) => void; onOpen?: (key: string) => void; onSearch: (query: string) => void; onNeedAuth: () => void;
 }) {
   const [lane, setLane] = useState<"feed" | "media">("feed");
   const [takes, setTakes] = useState<TakeRow[]>([]);
   const [nextCursor, setNextCursor] = useState(0);
+  const [feedMode, setFeedMode] = useState<"for-you" | "following">("for-you");
   const [loadingMore, setLoadingMore] = useState(false);
   const [people, setPeople] = useState<FellowRow[]>([]);
   const [faces, setFaces] = useState<Record<string, string>>({});
@@ -105,7 +105,6 @@ export function SocialFirst({
   const [storyView, setStoryView] = useState<{ id: string; handle: string; image: string; ts: number } | null>(null);
   const [storyBusy, setStoryBusy] = useState(false);
   const storyFileRef = useRef<HTMLInputElement | null>(null);
-  const [cut, setCut] = useState("trending");
   const [voted, setVoted] = useState<Record<string, "" | "fact" | "cap">>({});
   const [draft, setDraft] = useState("");
   const [posting, setPosting] = useState(false);
@@ -189,8 +188,9 @@ export function SocialFirst({
 
   const refresh = async () => {
     try {
-      let raw: unknown = null;
-      try { raw = await listTakes({ data: {} } as any); } catch { raw = await listTakes(); }
+      const raw: unknown = feedMode === "following"
+        ? await listFollowingTakes({ data: {} } as any)
+        : await listTakes({ data: {} } as any);
       setTakes(asTakes(raw));
       setNextCursor(raw && typeof raw === "object" ? Number((raw as any).next || 0) : 0);
       if (raw && typeof raw === "object") {
@@ -199,14 +199,46 @@ export function SocialFirst({
         if (o.faces && typeof o.faces === "object") setFaces(o.faces);
         if (Array.isArray(o.live)) setLive(o.live.map((x: any) => String(x).toLowerCase()));
       }
-    } catch { /* ignore */ }
+    } catch {
+      setNote(feedMode === "following" ? "Could not load your following feed." : "Could not refresh the feed.");
+    }
+  };
+
+  const showForYou = () => {
+    setFeedMode("for-you");
+    setTag("");
+    void listTakes({ data: {} } as any)
+      .then((raw) => {
+        setTakes(asTakes(raw));
+        setNextCursor(raw && typeof raw === "object" ? Number((raw as any).next || 0) : 0);
+      })
+      .catch(() => setNote("Could not refresh the feed."));
+  };
+
+  const showFollowing = async () => {
+    if (!authed) return onNeedAuth();
+    setFeedMode("following");
+    setTag("");
+    setLoadingMore(true);
+    try {
+      const raw = await listFollowingTakes({ data: {} } as any);
+      setTakes(asTakes(raw));
+      setNextCursor(raw && typeof raw === "object" ? Number((raw as any).next || 0) : 0);
+      if (!asTakes(raw).length) setNote("Your following feed is empty. Follow people to see their posts here.");
+    } catch {
+      setNote("Could not load your following feed. Please try again.");
+    } finally {
+      setLoadingMore(false);
+    }
   };
 
   const loadMore = async () => {
     if (!nextCursor || loadingMore || tag) return;
     setLoadingMore(true);
     try {
-      const raw = await listTakes({ data: { before: nextCursor } } as any);
+      const raw = feedMode === "following"
+        ? await listFollowingTakes({ data: { before: nextCursor } } as any)
+        : await listTakes({ data: { before: nextCursor } } as any);
       const incoming = asTakes(raw);
       setTakes((current) => {
         const known = new Set(current.map((item) => item.id));
@@ -395,6 +427,7 @@ export function SocialFirst({
   const openTag = async (word: string) => {
     const clean = word.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 24);
     if (clean.length < 2) return;
+    setFeedMode("for-you");
     setTag(clean);
     try {
       const res = await listTakesByTag({ data: { tag: clean } } as any);
@@ -402,7 +435,7 @@ export function SocialFirst({
     } catch { setNote("Tag load failed"); }
   };
 
-  const clearTag = async () => { setTag(""); await refresh(); };
+  const clearTag = async () => { setFeedMode("for-you"); setTag(""); await showForYou(); };
 
   const bodyWithTags = (body: string) => {
     const parts = body.split(/(#[A-Za-z0-9_]{2,24})/g);
@@ -424,16 +457,21 @@ export function SocialFirst({
     <div className="kilode-quora" data-kilode-home="quora">
       <header className="kq-header">
         <button className="kq-menu-button" type="button" aria-label="Open menu" onClick={onMenu}><Menu size={18} /></button>
-        <button className="kq-wordmark" type="button" onClick={() => { setTag(""); setLane("feed"); void refresh(); }}>Kilode<span>!</span></button>
+        <button className="kq-wordmark" type="button" onClick={() => { setFeedMode("for-you"); setTag(""); setLane("feed"); showForYou(); }}>Kilode<span>!</span></button>
         <nav className="kq-top-nav" aria-label="Primary navigation">
-          <button type="button" className="active" onClick={() => { setTag(""); setLane("feed"); void refresh(); }}><Activity size={19} /><span>Home</span></button>
-          <button type="button" onClick={() => open("following")}><Users size={19} /><span>Following</span></button>
-          <button type="button" onClick={() => open("answer")}><MessageCircle size={19} /><span>Answer</span></button>
+          <button type="button" className="active" onClick={() => { setFeedMode("for-you"); setTag(""); setLane("feed"); void showForYou(); }}><Activity size={19} /><span>Home</span></button>
+          <button type="button" onClick={() => void showFollowing()}><Users size={19} /><span>Following</span></button>
+          <button type="button" onClick={create}><MessageCircle size={19} /><span>Answer</span></button>
           <button type="button" onClick={() => open("spaces")}><Layers size={19} /><span>Spaces</span></button>
         </nav>
         <label className="kq-search">
           <Search size={17} aria-hidden="true" />
-          <input aria-label="Search Kilode" placeholder="Search Kilode" onKeyDown={(e) => { if (e.key === "Enter") { const q = (e.currentTarget.value || "").trim(); if (q) open(q); } }} />
+          <input aria-label="Search Kilode" placeholder="Search Kilode" onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              const q = (e.currentTarget.value || "").trim();
+              if (q) onSearch(q);
+            }
+          }} />
         </label>
         <div className="kq-header-actions">
           <button type="button" aria-label="Notifications" onClick={onLikes}><Bell size={20} /></button>
@@ -463,21 +501,21 @@ export function SocialFirst({
       <div className="kq-layout">
         <aside className="kq-left">
           <button className="kq-create" type="button" onClick={create}><Plus size={18} /> Create post</button>
-          <button className="kq-nav-active" type="button" onClick={() => { setTag(""); setLane("feed"); void refresh(); }}>For You</button>
-          <button type="button" onClick={() => open("following")}>Following</button>
-          <button type="button" onClick={() => open("answer")}>Answer</button>
+          <button className="kq-nav-active" type="button" onClick={showForYou}>For You</button>
+          <button type="button" onClick={() => void showFollowing()}>Following</button>
+          <button type="button" onClick={create}>Answer</button>
           <div className="kq-side-label">TOPICS</div>
           {[
             ["News", "news"], ["Entertainment", "entertainment"], ["Gossip", "gossip"],
             ["Politics", "politics"], ["Business", "business"], ["Technology", "technology"],
             ["Trending", "trending"]
-          ].map(([label, key]) => <button key={key} type="button" onClick={() => open(key)}>{label}</button>)}
+          ].map(([label, key]) => <button key={key} type="button" onClick={() => key === "trending" ? open("trending") : onSearch(label)}>{label}</button>)}
           <div className="kq-side-footer">About · Terms · Privacy</div>
         </aside>
 
         <main className="kq-feed">
           <div className="kq-feed-heading">
-            <div><div className="kq-eyebrow">YOUR DAILY FEED</div><h1>{tag ? `#${tag}` : "For You"}</h1></div>
+            <div><div className="kq-eyebrow">YOUR DAILY FEED</div><h1>{tag ? `#${tag}` : feedMode === "following" ? "Following" : "For You"}</h1></div>
             {tag ? <button type="button" className="kq-text-button" onClick={() => void clearTag()}>Clear topic</button> : null}
           </div>
 
@@ -486,7 +524,11 @@ export function SocialFirst({
               ["For You", ""], ["News", "news"], ["Entertainment", "entertainment"], ["Gossip", "gossip"],
               ["Politics", "politics"], ["Business", "business"], ["Technology", "technology"], ["Trending", "trending"]
             ].map(([label, key]) => (
-              <button key={label} type="button" className={(tag || "") === key ? "on" : ""} onClick={() => key ? open(key) : (setTag(""), setLane("feed"), void refresh())}>{label}</button>
+              <button key={label} type="button" className={(tag || "") === key ? "on" : ""} onClick={() => {
+                if (!key) showForYou();
+                else if (key === "trending") open("trending");
+                else onSearch(label);
+              }}>{label}</button>
             ))}
           </nav>
 
@@ -587,7 +629,7 @@ export function SocialFirst({
         </aside>
       </div>
       <nav className="kq-mobile-bottom" aria-label="Main navigation">
-        <button type="button" className="is-active" onClick={() => { setTag(""); setLane("feed"); void refresh(); }}>
+        <button type="button" className="is-active" onClick={() => { setTag(""); setLane("feed"); void showForYou(); }}>
           <Activity size={19} /><span>Feed</span>
         </button>
         <button type="button" onClick={() => open("communities")}>
