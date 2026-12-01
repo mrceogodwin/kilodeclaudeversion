@@ -16,6 +16,7 @@ test("visible feed navigation buttons are connected to real actions", async () =
   assert.ok(feed.includes("listFollowingTakes"));
   assert.ok(feed.includes("const showFollowing = async"));
   assert.ok(feed.includes('onClick={() => void showFollowing()}'));
+  assert.ok(feed.includes('className="is-active" onClick={() => { setTag(""); setLane("feed"); void showForYou(); }}'));
   assert.ok(feed.includes("onClick={create}"));
   assert.ok(feed.includes("onSearch(q)"));
   assert.ok(feed.includes("onSearch(label)"));
