@@ -629,7 +629,7 @@ export function SocialFirst({
         </aside>
       </div>
       <nav className="kq-mobile-bottom" aria-label="Main navigation">
-        <button type="button" className="is-active" onClick={() => { setTag(""); setLane("feed"); void refresh(); }}>
+        <button type="button" className="is-active" onClick={() => { setTag(""); setLane("feed"); void showForYou(); }}>
           <Activity size={19} /><span>Feed</span>
         </button>
         <button type="button" onClick={() => open("communities")}>
